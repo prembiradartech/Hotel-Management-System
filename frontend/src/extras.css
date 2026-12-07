@@ -528,3 +528,155 @@ html[data-theme="dark"] .price-text {
   padding-top: 0;
   padding-bottom: 0;
 }
+.welcome-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+.welcome-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 40px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #1e3a8a, #4c1d95);
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(79, 70, 229, 0.35);
+  animation: welcomeFade 0.8s ease both;
+}
+.welcome-hero::before {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -90px;
+  top: -90px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(165, 180, 252, 0.45),
+    transparent 70%
+  );
+  animation: welcomeFloat 6s ease-in-out infinite;
+}
+.welcome-hero > * {
+  position: relative;
+}
+.welcome-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.welcome-title {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+}
+.welcome-sub {
+  max-width: 560px;
+  margin: 0 0 28px;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+.welcome-cta {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 14px;
+  background: #fff;
+  color: #4338ca;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.welcome-cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+.welcome-card {
+  display: block;
+  padding: 26px;
+  border-radius: 20px;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.2),
+    rgba(139, 92, 246, 0.2)
+  );
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  opacity: 0;
+  animation: welcomeUp 0.7s ease forwards;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.welcome-card:hover {
+  transform: translateY(-6px);
+  border-color: #818cf8;
+  box-shadow: 0 14px 30px rgba(99, 102, 241, 0.4);
+}
+.welcome-icon {
+  font-size: 2.2rem;
+  margin-bottom: 12px;
+}
+.welcome-card h3 {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.welcome-card p {
+  margin: 0;
+  opacity: 0.8;
+}
+@keyframes welcomeFade {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcomeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcomeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(18px);
+  }
+}
+.welcome-hero .welcome-title {
+  line-height: 1.2;
+  margin: 0 0 18px;
+}
+.welcome-hero .welcome-badge {
+  margin-bottom: 22px;
+}
+.welcome-hero .welcome-sub {
+  margin-top: 0;
+  line-height: 1.6;
+}

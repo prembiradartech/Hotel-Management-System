@@ -20,7 +20,7 @@ function Login() {
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data));
 
-      navigate("/rooms");
+      navigate("/welcome");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     }

@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MotionConfig, motion } from "framer-motion";
 import Login from "./pages/Login";
 import Rooms from "./pages/Rooms";
+import Welcome from "./pages/Welcome";
 import MyBookings from "./pages/MyBookings";
 import Navbar from "./Navbar";
 import ProtectedRoute from "./ProtectedRoute";
@@ -86,6 +87,16 @@ function App() {
                 <ProtectedRoute>
                   <Page>
                     <AdminBookings />
+                  </Page>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/welcome"
+              element={
+                <ProtectedRoute>
+                  <Page>
+                    <Welcome />
                   </Page>
                 </ProtectedRoute>
               }
