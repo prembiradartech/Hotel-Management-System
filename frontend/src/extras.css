@@ -523,3 +523,8 @@ html[data-theme="dark"] .price-text {
   background: #4f46e5;
   color: #fff;
 }
+.filter-bar select {
+  line-height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
