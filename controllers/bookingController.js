@@ -1,7 +1,24 @@
 /** @format */
 
+const crypto = require("crypto");
 const Booking = require("../models/Booking");
 const Room = require("../models/Room");
+
+// Short booking code like HMS-4F7K2 (no 0, O, 1, I so it is easy to read out)
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+async function generateBookingCode() {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    let suffix = "";
+    for (const byte of crypto.randomBytes(5)) {
+      suffix += CODE_CHARS[byte % CODE_CHARS.length];
+    }
+    const code = `HMS-${suffix}`;
+    const exists = await Booking.exists({ bookingCode: code });
+    if (!exists) return code;
+  }
+  return `HMS-${Date.now().toString(36).toUpperCase()}`;
+}
 
 exports.createBooking = async (req, res) => {
   try {
@@ -62,8 +79,10 @@ exports.createBooking = async (req, res) => {
 
     const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
     const totalPrice = nights * roomData.pricePerNight;
+    const bookingCode = await generateBookingCode();
 
     const booking = await Booking.create({
+      bookingCode,
       user: req.user._id,
       room,
       checkIn: start,

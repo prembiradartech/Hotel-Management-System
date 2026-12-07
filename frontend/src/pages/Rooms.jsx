@@ -1,14 +1,35 @@
 /** @format */
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import api from "../api";
+import { useToast } from "../Toast";
+import { getBookingCode, copyText } from "../bookingCode";
 
-function RoomCard({ room }) {
+const DAY = 1000 * 60 * 60 * 24;
+
+function SkeletonCard() {
+  return (
+    <div className="card">
+      <div className="skeleton" style={{ height: 260, marginBottom: 12 }} />
+      <div className="skeleton skeleton-line" style={{ width: "60%" }} />
+      <div className="skeleton skeleton-line" style={{ width: "35%" }} />
+      <div className="skeleton skeleton-line" style={{ width: "80%" }} />
+    </div>
+  );
+}
+
+function RoomCard({ room, index, isFav, onToggleFav }) {
+  const { showToast } = useToast();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(1);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const [booking, setBooking] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const [imgIndex, setImgIndex] = useState(0);
   const user = JSON.parse(localStorage.getItem("user") || "null");
   const isAdmin = user?.role === "admin";
   const [editing, setEditing] = useState(false);
@@ -19,6 +40,7 @@ function RoomCard({ room }) {
   );
   const [editAvailable, setEditAvailable] = useState(room.isAvailable);
   const [bookedDates, setBookedDates] = useState([]);
+
   useEffect(() => {
     const loadBookedDates = async () => {
       try {
@@ -31,21 +53,63 @@ function RoomCard({ room }) {
 
     loadBookedDates();
   }, [room._id]);
+
+  const images = room.images || [];
+  const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .split("T")[0];
+
+  const nights =
+    checkIn && checkOut ?
+      Math.ceil((new Date(checkOut) - new Date(checkIn)) / DAY)
+    : 0;
+  const total = nights > 0 ? nights * room.pricePerNight : 0;
+
   const handleBook = async () => {
     setMessage("");
+    if (!checkIn || !checkOut) {
+      setIsError(true);
+      setMessage("Choose check-in and check-out dates");
+      return;
+    }
+    if (nights <= 0) {
+      setIsError(true);
+      setMessage("Check-out must be after check-in");
+      return;
+    }
+    setBooking(true);
     try {
-      await api.post("/bookings", {
+      const res = await api.post("/bookings", {
         room: room._id,
         checkIn,
         checkOut,
         guests: Number(guests),
       });
+      setConfirmation(res.data);
+      setBookedDates((prev) => [
+        ...prev,
+        { checkIn: res.data.checkIn, checkOut: res.data.checkOut },
+      ]);
+      setCheckIn("");
+      setCheckOut("");
       setIsError(false);
-      setMessage("Booking created!");
+      showToast("Booking confirmed ✅");
     } catch (err) {
+      const msg = err.response?.data?.message || "Booking failed";
       setIsError(true);
-      setMessage(err.response?.data?.message || "Booking failed");
+      setMessage(msg);
+      showToast(msg, "error");
+    } finally {
+      setBooking(false);
     }
+  };
+
+  const handleCopy = async () => {
+    const ok = await copyText(getBookingCode(confirmation));
+    showToast(
+      ok ? "Booking code copied" : "Could not copy the code",
+      ok ? "success" : "error",
+    );
   };
 
   const handleSave = async () => {
@@ -76,30 +140,52 @@ function RoomCard({ room }) {
   };
 
   return (
-    <div className="card">
-      {room.images && room.images.length > 0 && (
-        <img
-          src={room.images[0]}
-          alt={"Room " + room.roomNumber}
-          style={{
-            width: "100%",
-            height: "260px",
-            objectFit: "cover",
-            objectPosition: "center 70%",
-            borderRadius: "8px",
-            marginBottom: "10px",
-          }}
-        />
+    <motion.div
+      className="card card-motion"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.06 }}
+      whileHover={{ y: -4 }}>
+      {images.length > 0 && (
+        <div className="image-wrap">
+          <img src={images[imgIndex]} alt={"Room " + room.roomNumber} />
+          <button
+            className="fav-btn"
+            onClick={() => onToggleFav(room._id)}
+            aria-label={isFav ? "Remove from favorites" : "Add to favorites"}>
+            {isFav ? "❤️" : "🤍"}
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                className="gallery-arrow left"
+                aria-label="Previous photo"
+                onClick={() =>
+                  setImgIndex((imgIndex - 1 + images.length) % images.length)
+                }>
+                ‹
+              </button>
+              <button
+                className="gallery-arrow right"
+                aria-label="Next photo"
+                onClick={() => setImgIndex((imgIndex + 1) % images.length)}>
+                ›
+              </button>
+              <div className="gallery-dots">
+                {images.map((_, i) => (
+                  <span key={i} className={i === imgIndex ? "active" : ""} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       )}
       <h3>
         Room {room.roomNumber} ({room.type})
       </h3>
-      <p style={{ fontSize: "20px", fontWeight: "bold", color: "#4ade80" }}>
-        ₹{room.pricePerNight}{" "}
-        <span
-          style={{ fontSize: "14px", fontWeight: "normal", color: "#9ca3af" }}>
-          per night
-        </span>
+      <p className="price-text">
+        ₹{room.pricePerNight} <small>per night</small>
       </p>
       <p>
         Capacity: {room.capacity} {room.capacity === 1 ? "guest" : "guests"}
@@ -130,6 +216,7 @@ function RoomCard({ room }) {
             <input
               className="room-input"
               type="date"
+              min={todayStr}
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
             />
@@ -140,6 +227,7 @@ function RoomCard({ room }) {
             <input
               className="room-input"
               type="date"
+              min={checkIn || todayStr}
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
             />
@@ -157,15 +245,40 @@ function RoomCard({ room }) {
               style={{ width: 60 }}
             />
           </label>
-          <br />
+          {nights > 0 && (
+            <motion.div
+              className="price-box"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}>
+              <div>
+                ₹{room.pricePerNight} × {nights}{" "}
+                {nights === 1 ? "night" : "nights"}
+              </div>
+              <div className="total">Total: ₹{total}</div>
+            </motion.div>
+          )}
           <button
             className="book-btn"
             onClick={handleBook}
+            disabled={booking}
             style={{ marginTop: 8, padding: "6px 14px" }}>
-            Book
+            {booking ? "Booking..." : "Book"}
           </button>
           {message && (
             <p style={{ color: isError ? "red" : "lightgreen" }}>{message}</p>
+          )}
+          {confirmation && (
+            <motion.div
+              className="code-box"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}>
+              <div>Booking confirmed. Your booking code:</div>
+              <div className="code">{getBookingCode(confirmation)}</div>
+              <button className="copy-btn" onClick={handleCopy}>
+                Copy code
+              </button>
+              <Link to="/my-bookings">View my bookings</Link>
+            </motion.div>
           )}
         </div>
       )}
@@ -234,15 +347,24 @@ function RoomCard({ room }) {
           </button>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
 function Rooms() {
   const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [typeFilter, setTypeFilter] = useState("All");
   const [maxPrice, setMaxPrice] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("favorites") || "[]");
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     const loadRooms = async () => {
@@ -251,41 +373,57 @@ function Rooms() {
         setRooms(res.data);
       } catch (err) {
         setError(err.response?.data?.message || "Could not load rooms");
+      } finally {
+        setLoading(false);
       }
     };
 
     loadRooms();
   }, []);
 
+  const toggleFav = (id) => {
+    const next =
+      favorites.includes(id) ?
+        favorites.filter((x) => x !== id)
+      : [...favorites, id];
+    setFavorites(next);
+    try {
+      localStorage.setItem("favorites", JSON.stringify(next));
+    } catch {
+      // storage can be blocked; favorites still work for this visit
+    }
+  };
+
   const filteredRooms = rooms.filter((room) => {
     const typeOk = typeFilter === "All" || room.type === typeFilter;
     const priceOk = maxPrice === "" || room.pricePerNight <= Number(maxPrice);
-    return typeOk && priceOk;
+    const favOk = !favoritesOnly || favorites.includes(room._id);
+    return typeOk && priceOk && favOk;
   });
+
+  const scrollToRooms = () => {
+    document
+      .getElementById("rooms-list")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="page">
-      <div
-        style={{
-          padding: "24px",
-          borderRadius: "12px",
-          marginBottom: "20px",
-          background: "linear-gradient(135deg, #1e3a5f, #0f172a)",
-          border: "1px solid #2a3a55",
-        }}>
-        <h2 style={{ margin: 0 }}>Welcome to Hotel Management 🏨</h2>
-        <p style={{ margin: "6px 0 0", color: "#9ca3af" }}>
-          Find your room, check booked dates and book your stay.
+      <div className="hero">
+        <h2>Welcome to Hotel Management 🏨</h2>
+        <p>
+          Pick your room, check the booked dates, see the full price before you
+          book, and get a booking code right away.
         </p>
+        <button className="hero-btn" onClick={scrollToRooms}>
+          Book your stay
+        </button>
       </div>
-      <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
+
+      <div className="filter-bar" id="rooms-list">
         <select
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          style={{
-            padding: "10px 14px",
-            borderRadius: "8px",
-            fontSize: "15px",
-          }}>
+          onChange={(e) => setTypeFilter(e.target.value)}>
           <option value="All">All types</option>
           <option value="Single">Single</option>
           <option value="Double">Double</option>
@@ -298,21 +436,49 @@ function Rooms() {
           placeholder="Max price per night"
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value)}
-          style={{
-            padding: "10px 14px",
-            borderRadius: "8px",
-            fontSize: "15px",
-          }}
         />
+
+        <label>
+          <input
+            type="checkbox"
+            checked={favoritesOnly}
+            onChange={(e) => setFavoritesOnly(e.target.checked)}
+          />{" "}
+          Favorites only
+        </label>
       </div>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {filteredRooms.length === 0 && !error && <p>No rooms found.</p>}
+      {loading && (
+        <>
+          <p className="slow-note">
+            Loading rooms. The first visit can take up to a minute.
+          </p>
+          <div className="rooms-grid">
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        </>
+      )}
+
+      {!loading && filteredRooms.length === 0 && !error && (
+        <p>
+          {favoritesOnly ?
+            "No favorite rooms yet. Tap the heart on a room photo."
+          : "No rooms found."}
+        </p>
+      )}
 
       <div className="rooms-grid">
-        {filteredRooms.map((room) => (
-          <RoomCard key={room._id} room={room} />
+        {filteredRooms.map((room, i) => (
+          <RoomCard
+            key={room._id}
+            room={room}
+            index={i}
+            isFav={favorites.includes(room._id)}
+            onToggleFav={toggleFav}
+          />
         ))}
       </div>
     </div>
