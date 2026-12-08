@@ -437,6 +437,7 @@ function RoomCard({ room, index, isFav, onToggleFav }) {
 }
 
 function Rooms() {
+  const [searchedRange, setSearchedRange] = useState(null);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -484,12 +485,14 @@ function Rooms() {
     }
     setDateError("");
     loadRooms({ checkIn, checkOut });
+    setSearchedRange({ checkIn, checkOut });
   };
 
   const clearSearch = () => {
     setCheckIn("");
     setCheckOut("");
     setDateError("");
+    setSearchedRange(null);
     loadRooms();
   };
 
@@ -651,6 +654,25 @@ function Rooms() {
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {dateError && <p style={{ color: "red" }}>{dateError}</p>}
+      {searchedRange && (
+        <p style={{ fontWeight: 600, margin: "0 0 16px" }}>
+          {filteredRooms.length} room{filteredRooms.length === 1 ? "" : "s"}{" "}
+          available for{" "}
+          {new Date(searchedRange.checkIn).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}{" "}
+          to{" "}
+          {new Date(searchedRange.checkOut).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </p>
+      )}
 
       {loading && (
         <>
