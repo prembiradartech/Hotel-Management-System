@@ -6,8 +6,8 @@ A full-stack hotel booking web app where guests can browse rooms, book a stay an
 
 ## Live Demo
 
-- Frontend: https://YOUR-VERCEL-ADDRESS.vercel.app
-- Backend API: https://YOUR-RENDER-ADDRESS.onrender.com
+- Frontend: https://hotel-management-system-1pytb5lu2-prem-biradar.vercel.app
+- Backend API: https://hotel-management-system-g7jx.onrender.com
 
 The backend is on Render's free plan, so the first request after a break can take 30 to 60 seconds.
 
