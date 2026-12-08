@@ -46,6 +46,9 @@ function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
     if (searchedRange) {
       setCheckIn(searchedRange.checkIn);
       setCheckOut(searchedRange.checkOut);
+    } else {
+      setCheckIn("");
+      setCheckOut("");
     }
   }, [searchedRange]);
 
