@@ -447,6 +447,7 @@ function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
 
 function Rooms() {
   const [searchedRange, setSearchedRange] = useState(null);
+  const [sortBy, setSortBy] = useState("");
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -518,12 +519,18 @@ function Rooms() {
     }
   };
 
-  const filteredRooms = rooms.filter((room) => {
-    const typeOk = typeFilter === "All" || room.type === typeFilter;
-    const priceOk = maxPrice === "" || room.pricePerNight <= Number(maxPrice);
-    const favOk = !favoritesOnly || favorites.includes(room._id);
-    return typeOk && priceOk && favOk;
-  });
+  const filteredRooms = rooms
+    .filter((room) => {
+      const typeOk = typeFilter === "All" || room.type === typeFilter;
+      const priceOk = maxPrice === "" || room.pricePerNight <= Number(maxPrice);
+      const favOk = !favoritesOnly || favorites.includes(room._id);
+      return typeOk && priceOk && favOk;
+    })
+    .sort((a, b) =>
+      sortBy === "low" ? a.pricePerNight - b.pricePerNight
+      : sortBy === "high" ? b.pricePerNight - a.pricePerNight
+      : 0,
+    );
 
   const scrollToRooms = () => {
     document
@@ -635,14 +642,17 @@ function Rooms() {
           type="button"
           onClick={handleSearch}
           style={{
-            padding: "12px 28px",
-            borderRadius: "12px",
+            height: "44px",
+            boxSizing: "border-box",
+            padding: "0 28px",
+            borderRadius: "999px",
             border: "none",
             background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
             color: "#fff",
             font: "inherit",
             fontWeight: 600,
             cursor: "pointer",
+            boxShadow: "0 6px 18px rgba(139, 92, 246, 0.45)",
           }}>
           Search
         </button>
@@ -650,9 +660,11 @@ function Rooms() {
           type="button"
           onClick={clearSearch}
           style={{
-            padding: "12px 28px",
-            borderRadius: "12px",
-            border: "1px solid rgba(139, 124, 255, 0.55)",
+            height: "44px",
+            boxSizing: "border-box",
+            padding: "0 28px",
+            borderRadius: "999px",
+            border: "1px solid rgba(139, 124, 255, 0.8)",
             background: "transparent",
             color: "inherit",
             font: "inherit",
@@ -662,6 +674,27 @@ function Rooms() {
           Clear
         </button>
       </div>
+      <select
+        value={sortBy}
+        onChange={(e) => setSortBy(e.target.value)}
+        style={{
+          colorScheme: "dark",
+          height: "44px",
+          boxSizing: "border-box",
+          padding: "0 18px",
+          borderRadius: "999px",
+          border: "1px solid rgba(139, 124, 255, 0.8)",
+          background: "rgba(30, 41, 90, 0.55)",
+          color: "inherit",
+          font: "inherit",
+          fontWeight: 600,
+          cursor: "pointer",
+          margin: "0 0 16px",
+        }}>
+        <option value="">Sort by price</option>
+        <option value="low">Low to high</option>
+        <option value="high">High to low</option>
+      </select>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {dateError && <p style={{ color: "red" }}>{dateError}</p>}
