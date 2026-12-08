@@ -21,7 +21,7 @@ function SkeletonCard() {
   );
 }
 
-function RoomCard({ room, index, isFav, onToggleFav }) {
+function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
   const { showToast } = useToast();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -42,6 +42,12 @@ function RoomCard({ room, index, isFav, onToggleFav }) {
   const [editAvailable, setEditAvailable] = useState(room.isAvailable);
   const [bookedDates, setBookedDates] = useState([]);
   const [showDetails, setShowDetails] = useState(false);
+  useEffect(() => {
+    if (searchedRange) {
+      setCheckIn(searchedRange.checkIn);
+      setCheckOut(searchedRange.checkOut);
+    }
+  }, [searchedRange]);
 
   useEffect(() => {
     const loadBookedDates = async () => {
@@ -702,6 +708,7 @@ function Rooms() {
             index={i}
             isFav={favorites.includes(room._id)}
             onToggleFav={toggleFav}
+            searchedRange={searchedRange}
           />
         ))}
       </div>
