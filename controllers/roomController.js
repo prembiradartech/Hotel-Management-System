@@ -1,10 +1,32 @@
 /** @format */
 
 const Room = require("../models/Room");
+const Booking = require("../models/Booking");
 
 exports.getRooms = async (req, res) => {
   try {
-    const rooms = await Room.find().sort({ createdAt: -1 });
+    const { checkIn, checkOut } = req.query;
+    const filter = {};
+
+    if (checkIn && checkOut) {
+      const start = new Date(checkIn);
+      const end = new Date(checkOut);
+
+      if (isNaN(start) || isNaN(end) || end <= start) {
+        return res.status(400).json({ message: "Please choose valid dates" });
+      }
+
+      const bookedRoomIds = await Booking.find({
+        status: { $ne: "Cancelled" },
+        checkIn: { $lt: end },
+        checkOut: { $gt: start },
+      }).distinct("room");
+
+      filter._id = { $nin: bookedRoomIds };
+      filter.isAvailable = true;
+    }
+
+    const rooms = await Room.find(filter).sort({ createdAt: -1 });
     res.json(rooms);
   } catch (err) {
     res.status(500).json({ message: err.message });

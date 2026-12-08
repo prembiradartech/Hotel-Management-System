@@ -443,6 +443,9 @@ function Rooms() {
   const [typeFilter, setTypeFilter] = useState("All");
   const [maxPrice, setMaxPrice] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [dateError, setDateError] = useState("");
   const [favorites, setFavorites] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("favorites") || "[]");
@@ -451,20 +454,44 @@ function Rooms() {
     }
   });
 
-  useEffect(() => {
-    const loadRooms = async () => {
-      try {
-        const res = await api.get("/rooms");
-        setRooms(res.data);
-      } catch (err) {
-        setError(err.response?.data?.message || "Could not load rooms");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadRooms = async (dates) => {
+    setLoading(true);
+    setError("");
+    try {
+      const params =
+        dates ? { checkIn: dates.checkIn, checkOut: dates.checkOut } : {};
+      const res = await api.get("/rooms", { params });
+      setRooms(res.data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not load rooms");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     loadRooms();
   }, []);
+
+  const handleSearch = () => {
+    if (!checkIn || !checkOut) {
+      setDateError("Please choose both dates");
+      return;
+    }
+    if (checkOut <= checkIn) {
+      setDateError("Check-out must be after check-in");
+      return;
+    }
+    setDateError("");
+    loadRooms({ checkIn, checkOut });
+  };
+
+  const clearSearch = () => {
+    setCheckIn("");
+    setCheckOut("");
+    setDateError("");
+    loadRooms();
+  };
 
   const toggleFav = (id) => {
     const next =
@@ -532,8 +559,98 @@ function Rooms() {
           Favorites only
         </label>
       </div>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          gap: "16px",
+          margin: "24px 0",
+        }}>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            fontSize: "0.85rem",
+            fontWeight: 600,
+          }}>
+          <span>Check-in</span>
+          <input
+            type="date"
+            value={checkIn}
+            onChange={(e) => setCheckIn(e.target.value)}
+            style={{
+              colorScheme: "dark",
+              padding: "11px 14px",
+              minWidth: "170px",
+              borderRadius: "12px",
+              border: "1px solid rgba(139, 124, 255, 0.55)",
+              background: "rgba(30, 41, 90, 0.55)",
+              color: "inherit",
+              font: "inherit",
+            }}
+          />
+        </label>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            fontSize: "0.85rem",
+            fontWeight: 600,
+          }}>
+          <span>Check-out</span>
+          <input
+            type="date"
+            value={checkOut}
+            onChange={(e) => setCheckOut(e.target.value)}
+            style={{
+              colorScheme: "dark",
+              padding: "11px 14px",
+              minWidth: "170px",
+              borderRadius: "12px",
+              border: "1px solid rgba(139, 124, 255, 0.55)",
+              background: "rgba(30, 41, 90, 0.55)",
+              color: "inherit",
+              font: "inherit",
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={handleSearch}
+          style={{
+            padding: "12px 28px",
+            borderRadius: "12px",
+            border: "none",
+            background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+            color: "#fff",
+            font: "inherit",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}>
+          Search
+        </button>
+        <button
+          type="button"
+          onClick={clearSearch}
+          style={{
+            padding: "12px 28px",
+            borderRadius: "12px",
+            border: "1px solid rgba(139, 124, 255, 0.55)",
+            background: "transparent",
+            color: "inherit",
+            font: "inherit",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}>
+          Clear
+        </button>
+      </div>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
+      {dateError && <p style={{ color: "red" }}>{dateError}</p>}
 
       {loading && (
         <>
