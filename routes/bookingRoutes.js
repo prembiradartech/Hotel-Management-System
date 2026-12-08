@@ -10,10 +10,12 @@ const {
   payBooking,
   updateBookingStatus,
   getRoomBookedDates,
+  getDashboardStats,
 } = require("../controllers/bookingController");
 const { protect, adminOnly } = require("../middleware/authMiddleware");
 
 router.post("/", protect, createBooking);
+router.get("/stats/summary", protect, adminOnly, getDashboardStats);
 router.get("/my", protect, getMyBookings);
 router.put("/:id/cancel", protect, cancelBooking);
 router.put("/:id/status", protect, adminOnly, updateBookingStatus);

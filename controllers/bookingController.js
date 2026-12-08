@@ -227,3 +227,33 @@ exports.getRoomBookedDates = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+exports.getDashboardStats = async (req, res) => {
+  try {
+    const totalRooms = await Room.countDocuments();
+    const availableRooms = await Room.countDocuments({ isAvailable: true });
+    const totalBookings = await Booking.countDocuments();
+
+    const statuses = ["Pending", "Confirmed", "Cancelled", "Completed"];
+    const byStatus = {};
+    for (const s of statuses) {
+      byStatus[s] = await Booking.countDocuments({ status: s });
+    }
+
+    const revenueResult = await Booking.aggregate([
+      { $match: { paymentStatus: "Paid", status: { $ne: "Cancelled" } } },
+      { $group: { _id: null, total: { $sum: "$totalPrice" } } },
+    ]);
+    const revenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
+
+    res.json({
+      totalRooms,
+      availableRooms,
+      totalBookings,
+      byStatus,
+      revenue,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

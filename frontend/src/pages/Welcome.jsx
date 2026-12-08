@@ -49,6 +49,12 @@ function Welcome() {
         text: "Manage every guest booking.",
         to: "/admin-bookings",
       },
+      {
+        icon: "📊",
+        title: "Dashboard",
+        text: "See rooms, bookings and revenue at a glance.",
+        to: "/dashboard",
+      },
     );
   }
 

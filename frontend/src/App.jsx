@@ -14,6 +14,7 @@ import AdminBookings from "./pages/AdminBookings";
 import { ToastProvider } from "./Toast";
 import ThemeToggle from "./ThemeToggle";
 import Footer from "./Footer";
+import Dashboard from "./pages/Dashboard";
 import "./extras.css";
 
 function Page({ children }) {
@@ -97,6 +98,16 @@ function App() {
                 <ProtectedRoute>
                   <Page>
                     <Welcome />
+                  </Page>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Page>
+                    <Dashboard />
                   </Page>
                 </ProtectedRoute>
               }
