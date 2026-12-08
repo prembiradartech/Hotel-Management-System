@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import api from "../api";
 import { useToast } from "../Toast";
 import { getBookingCode, copyText } from "../bookingCode";
+import { createPortal } from "react-dom";
 
 const DAY = 1000 * 60 * 60 * 24;
 
@@ -40,6 +41,7 @@ function RoomCard({ room, index, isFav, onToggleFav }) {
   );
   const [editAvailable, setEditAvailable] = useState(room.isAvailable);
   const [bookedDates, setBookedDates] = useState([]);
+  const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
     const loadBookedDates = async () => {
@@ -187,6 +189,89 @@ function RoomCard({ room, index, isFav, onToggleFav }) {
       <p className="price-text">
         ₹{room.pricePerNight} <small>per night</small>
       </p>
+      <button
+        type="button"
+        className="details-btn"
+        onClick={() => setShowDetails(true)}>
+        View details
+      </button>
+      {showDetails &&
+        createPortal(
+          <div
+            className="details-overlay"
+            onClick={() => setShowDetails(false)}>
+            <div className="details-modal" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="details-close"
+                onClick={() => setShowDetails(false)}
+                aria-label="Close">
+                ✕
+              </button>
+
+              {images.length > 0 && (
+                <div className="details-gallery">
+                  <img src={images[imgIndex]} alt={"Room " + room.roomNumber} />
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className="details-arrow left"
+                        onClick={() =>
+                          setImgIndex(
+                            (imgIndex - 1 + images.length) % images.length,
+                          )
+                        }>
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        className="details-arrow right"
+                        onClick={() =>
+                          setImgIndex((imgIndex + 1) % images.length)
+                        }>
+                        ›
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <div className="details-body">
+                <h2>
+                  Room {room.roomNumber} ({room.type})
+                </h2>
+                <p className="details-price">
+                  ₹{room.pricePerNight} <small>per night</small>
+                </p>
+                <p>
+                  Capacity: {room.capacity}{" "}
+                  {room.capacity === 1 ? "guest" : "guests"}
+                  {" · "}
+                  {room.isAvailable ? "Available" : "Not available"}
+                </p>
+                {room.description && <p>{room.description}</p>}
+
+                <h4>Amenities</h4>
+                <ul className="details-amenities">
+                  <li>📶 Free Wi-Fi</li>
+                  <li>❄️ Air conditioning</li>
+                  <li>📺 Smart TV</li>
+                  <li>🛎️ Room service</li>
+                  <li>🍳 Breakfast included</li>
+                </ul>
+
+                <button
+                  type="button"
+                  className="book-btn"
+                  onClick={() => setShowDetails(false)}>
+                  Book now
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
       <p>
         Capacity: {room.capacity} {room.capacity === 1 ? "guest" : "guests"}
       </p>
