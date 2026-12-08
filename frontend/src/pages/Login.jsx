@@ -22,7 +22,11 @@ function Login() {
 
       navigate("/welcome");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      if (!err.response) {
+        setError("Server is waking up. Please wait a minute and try again.");
+      } else {
+        setError(err.response.data?.message || "Login failed");
+      }
     }
   };
 
