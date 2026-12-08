@@ -590,6 +590,7 @@ function Rooms() {
           <span>Check-in</span>
           <input
             type="date"
+            min={new Date().toLocaleDateString("en-CA")}
             value={checkIn}
             onChange={(e) => setCheckIn(e.target.value)}
             style={{
@@ -615,6 +616,7 @@ function Rooms() {
           <span>Check-out</span>
           <input
             type="date"
+            min={checkIn || new Date().toLocaleDateString("en-CA")}
             value={checkOut}
             onChange={(e) => setCheckOut(e.target.value)}
             style={{
