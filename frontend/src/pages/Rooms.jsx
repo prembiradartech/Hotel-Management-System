@@ -673,28 +673,28 @@ function Rooms() {
           }}>
           Clear
         </button>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          style={{
+            colorScheme: "dark",
+            height: "44px",
+            boxSizing: "border-box",
+            padding: "0 18px",
+            borderRadius: "999px",
+            border: "1px solid rgba(139, 124, 255, 0.8)",
+            background: "rgba(30, 41, 90, 0.55)",
+            color: "inherit",
+            font: "inherit",
+            fontWeight: 600,
+            cursor: "pointer",
+            margin: 0,
+          }}>
+          <option value="">Sort by price</option>
+          <option value="low">Low to high</option>
+          <option value="high">High to low</option>
+        </select>
       </div>
-      <select
-        value={sortBy}
-        onChange={(e) => setSortBy(e.target.value)}
-        style={{
-          colorScheme: "dark",
-          height: "44px",
-          boxSizing: "border-box",
-          padding: "0 18px",
-          borderRadius: "999px",
-          border: "1px solid rgba(139, 124, 255, 0.8)",
-          background: "rgba(30, 41, 90, 0.55)",
-          color: "inherit",
-          font: "inherit",
-          fontWeight: 600,
-          cursor: "pointer",
-          margin: "0 0 16px",
-        }}>
-        <option value="">Sort by price</option>
-        <option value="low">Low to high</option>
-        <option value="high">High to low</option>
-      </select>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {dateError && <p style={{ color: "red" }}>{dateError}</p>}
