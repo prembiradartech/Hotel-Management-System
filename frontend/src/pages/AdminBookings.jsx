@@ -6,6 +6,13 @@ import api from "../api";
 
 function AdminBookings() {
   const [activeTab, setActiveTab] = useState("Confirmed");
+  const shownStatus = (b) => {
+    if (b.status === "Cancelled") return "Cancelled";
+    if (b.status === "Completed" || new Date(b.checkOut) < new Date())
+      return "Completed";
+    if (b.paymentStatus === "Paid") return "Confirmed";
+    return "Pending";
+  };
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState("");
 
@@ -76,17 +83,17 @@ function AdminBookings() {
               fontWeight: 600,
               cursor: "pointer",
             }}>
-            {s} ({bookings.filter((b) => b.status === s).length})
+            {s} ({bookings.filter((b) => shownStatus(b) === s).length})
           </button>
         ))}
       </div>
 
-      {bookings.filter((b) => b.status === activeTab).length === 0 && (
+      {bookings.filter((b) => shownStatus(b) === activeTab).length === 0 && (
         <p>No {activeTab.toLowerCase()} bookings.</p>
       )}
 
       {bookings
-        .filter((b) => b.status === activeTab)
+        .filter((b) => shownStatus(b) === activeTab)
         .map((b) => (
           <div key={b._id} className="card">
             <h3>
@@ -105,7 +112,7 @@ function AdminBookings() {
             <label>
               Status:{" "}
               <select
-                value={b.status}
+                value={shownStatus(b)}
                 onChange={(e) => changeStatus(b._id, e.target.value)}>
                 <option value="Pending">Pending</option>
                 <option value="Confirmed">Confirmed</option>
