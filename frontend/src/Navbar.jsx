@@ -42,7 +42,7 @@ function Navbar() {
       <Link to="/rooms">Rooms</Link>
       <Link to="/my-bookings">My Bookings</Link>
       {isAdmin && <Link to="/add-room">Add Room</Link>}
-      {isAdmin && <Link to="/admin-bookings">All Bookings</Link>}
+      {isAdmin && <Link to="/admin-bookings">Booking History</Link>}
       {isAdmin && <Link to="/dashboard">Dashboard</Link>}
       <button onClick={handleLogout} style={{ marginLeft: "auto" }}>
         Logout
