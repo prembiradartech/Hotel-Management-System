@@ -21,7 +21,7 @@ function SkeletonCard() {
   );
 }
 
-function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
+function RoomCard({ room, index, isFav, onToggleFav, searchedRange, booked }) {
   const { showToast } = useToast();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -351,10 +351,15 @@ function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
               <div className="total">Total: ₹{total}</div>
             </motion.div>
           )}
+          {booked && (
+            <p style={{ color: "#ff6b6b", fontWeight: 600, margin: "0 0 8px" }}>
+              Booked for these dates
+            </p>
+          )}
           <button
             className="book-btn"
             onClick={handleBook}
-            disabled={booking}
+            disabled={booking || booked}
             style={{ marginTop: 8, padding: "6px 14px" }}>
             {booking ? "Booking..." : "Book"}
           </button>
@@ -446,6 +451,7 @@ function RoomCard({ room, index, isFav, onToggleFav, searchedRange }) {
 }
 
 function Rooms() {
+  const [bookedIds, setBookedIds] = useState([]);
   const [searchedRange, setSearchedRange] = useState(null);
   const [sortBy, setSortBy] = useState("");
   const [rooms, setRooms] = useState([]);
@@ -703,7 +709,12 @@ function Rooms() {
       {dateError && <p style={{ color: "red" }}>{dateError}</p>}
       {searchedRange && (
         <p style={{ fontWeight: 600, margin: "0 0 16px" }}>
-          {filteredRooms.length} room{filteredRooms.length === 1 ? "" : "s"}{" "}
+          {filteredRooms.filter((r) => !bookedIds.includes(r._id)).length} room
+          {(
+            filteredRooms.filter((r) => !bookedIds.includes(r._id)).length === 1
+          ) ?
+            ""
+          : "s"}{" "}
           available for{" "}
           {new Date(searchedRange.checkIn).toLocaleDateString("en-GB", {
             day: "numeric",
@@ -750,6 +761,7 @@ function Rooms() {
             isFav={favorites.includes(room._id)}
             onToggleFav={toggleFav}
             searchedRange={searchedRange}
+            booked={bookedIds.includes(room._id)}
           />
         ))}
       </div>

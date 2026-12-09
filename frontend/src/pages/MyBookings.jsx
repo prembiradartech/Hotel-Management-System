@@ -61,7 +61,9 @@ function MyBookings() {
       await api.put(`/bookings/${id}/pay`);
       setBookings(
         bookings.map((b) =>
-          b._id === id ? { ...b, paymentStatus: "Paid" } : b,
+          b._id === id ?
+            { ...b, paymentStatus: "Paid", status: "Confirmed" }
+          : b,
         ),
       );
       showToast("Payment received ✅");

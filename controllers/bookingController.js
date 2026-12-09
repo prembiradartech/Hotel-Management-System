@@ -175,6 +175,7 @@ exports.payBooking = async (req, res) => {
     }
 
     booking.paymentStatus = "Paid";
+    booking.status = "Confirmed";
     await booking.save();
 
     res.json(booking);
