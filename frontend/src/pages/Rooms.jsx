@@ -599,7 +599,10 @@ function Rooms() {
             type="date"
             min={new Date().toLocaleDateString("en-CA")}
             value={checkIn}
-            onChange={(e) => setCheckIn(e.target.value)}
+            onChange={(e) => {
+              setCheckIn(e.target.value);
+              if (checkOut && e.target.value > checkOut) setCheckOut("");
+            }}
             style={{
               colorScheme: "dark",
               padding: "11px 14px",
